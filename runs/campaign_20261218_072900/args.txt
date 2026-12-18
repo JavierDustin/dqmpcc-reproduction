@@ -1,0 +1,1 @@
+/ws/tools/run_campaign.py --n 20

@@ -1,0 +1,15 @@
+# build products (colcon)
+build/
+install/
+log/
+
+# outputs
+results/
+setup_logs/
+__pycache__/
+
+# campaigns: keep only the small summaries, not the trajectory CSVs
+runs/**
+!runs/**/
+!runs/**/runs.csv
+!runs/**/args.txt

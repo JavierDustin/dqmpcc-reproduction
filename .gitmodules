@@ -1,0 +1,3 @@
+[submodule "src/dq_mpcc"]
+	path = src/dq_mpcc
+	url = https://github.com/LASER-robotics/dq_mpcc.git

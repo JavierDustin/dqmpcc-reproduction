@@ -1,0 +1,5 @@
+# Stub: only the type is used by dq_mpcc (client for /mav_services/goTo).
+float32[4] goal
+---
+bool success
+string message
