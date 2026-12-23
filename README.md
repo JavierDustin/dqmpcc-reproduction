@@ -10,15 +10,20 @@ Everything runs in Docker (`dqmpcc:humble`), so it never touches ~/acados (v0.6,
 
 ## Layout
 
-| Path | Contents |
-|--|--|
-| `docker/` | Dockerfile and `run.sh` |
-| `src/dq_mpcc/` | authors' repo (submodule, commit c34c72c, unmodified) |
-| `src/dq_stub_msgs/` | stub `quadrotor_msgs` / `mav_manager_srv` (see Notes) |
-| `sim/` | our MuJoCo SIL simulator: `quad_sim.py` (model), `mujoco_sim_node.py` (ROS 2 node), `test_quad_sim.py` |
-| `tools/` | `mil_metrics.py` (metrics of one run), `run_campaign.py` (n-seed SIL campaign), `summarize_campaign.py` |
-| `runs/` | results; only campaign `runs.csv` / `args.txt` are tracked |
-| `notes/` | write-up of [issue #1](https://github.com/JavierDustin/dqmpcc-reproduction/issues/1) |
+`~/dqmpcc_ws` on the host is `/ws` inside the container.
+
+```text
+/ws
+├── docker/run.sh        start the container
+├── src/dq_mpcc/         DQ-MPCC code by LASER-Robotics (submodule, unmodified)
+├── src/dq_stub_msgs/    stub ROS messages (see Notes)
+├── sim/                 our MuJoCo simulator    → SIL terminal A
+├── tools/               metrics + campaign scripts
+├── runs/                results: cd here before running a controller
+│   ├── mil/  sil/
+│   └── campaign_<date>_<time>/
+└── notes/               write-up of issue #1
+```
 
 ## Start the container
 
@@ -58,7 +63,7 @@ folder first and rename a CSV before the next run if you want to keep it.
 | DQ-MPCC deployed (J_l⁻¹ = I) | `dq_mpcc_ablation_mil` | `sil_dq_ablation.launch.py` | `dq_mpcc_ablation_{mil,sil}_results.csv` |
 | DQ-MPCC exact J_l⁻¹ | — | `sil_dq_mpcc.launch.py` | `dq_mpcc_sil_results.csv` |
 
-### MIL (authors' RK4 plant, no simulator)
+### MIL (LASER-Robotics' RK4 plant, no simulator)
 
 ```bash
 mkdir -p /ws/runs/mil && cd /ws/runs/mil
@@ -95,7 +100,7 @@ python3 /ws/tools/summarize_campaign.py /ws/runs/campaign_<date>_<time>
 ```
 
 Each run starts a fresh simulator. Campaigns use ROS_DOMAIN_ID 43, so they don't see interactive work on 42.
-Other options: `--no-noise`, `--p0-random` (authors' random start), `--seed0`, `--out`, `--run-timeout`.
+Other options: `--no-noise`, `--p0-random` (LASER-Robotics' random start), `--seed0`, `--out`, `--run-timeout`.
 `summarize_campaign.py` prints median ± std over completed runs next to the paper's Table III values.
 
 ## Results (SIL, n = 20, median)
@@ -116,7 +121,7 @@ MPCC matches the paper. Both DQ-MPCC variants have δ_max about 5 cm above the p
   are stubs. Fields come from kr_mav_control. dq_mpcc uses only TRPYCommand.thrust / angular_velocity /
   aux.enable_motors and the Vec4 type.
 - "NMPC generated code NOT found" at build time is expected: the repo has no NMPC generator.
-- "Gauss-Newton Hessian approximation with EXTERNAL cost type" warning at codegen: comes from the authors' setup, same acados version.
-- MuJoCo simulator: not released by the authors, so `sim/` is ours. Rigid body (1.08 kg,
+- "Gauss-Newton Hessian approximation with EXTERNAL cost type" warning at codegen: comes from the LASER-Robotics setup, same acados version.
+- MuJoCo simulator: not released by LASER-Robotics, so `sim/` is ours. Rigid body (1.08 kg,
   J = diag(4e-3, 4e-3, 7e-3)) with the rate loop τ = J(ω_cmd − ω)/τ_rc + ω × Jω, 2 ms RK4 step, paced to the
   wall clock (the controller uses steady_clock).
